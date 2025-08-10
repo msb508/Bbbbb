@@ -1,0 +1,120 @@
+
+*🧠 داخل `update()`:*
+```javascript
+// تصادم مع العدو
+if (
+  enemy1.alive &&
+  mohammed.x + mohammed.width> enemy1.x &&
+  mohammed.x < enemy1.x + enemy1.width &&
+  mohammed.y + mohammed.height> enemy1.y &&
+  mohammed.y < enemy1.y + enemy1.height
+) {
+  if (!shield.active) {
+    health -= 1;
+    if (health <= 0) {
+      health = 0;
+      showGameOver();
+}
+}
+}
+
+// جمع القلب
+if (
+!heart.collected &&
+  mohammed.x + mohammed.width> heart.x - 15 &&
+  mohammed.x < heart.x + 15 &&
+  mohammed.y + mohammed.height> heart.y - 15 &&
+  mohammed.y < heart.y + 15
+) {
+  heart.collected = true;
+  health += 30;
+  if (health> 100) health = 100;
+}
+
+// جمع الدرع
+if (
+!shield.collected &&
+  mohammed.x + mohammed.width> shield.x - 15 &&
+  mohammed.x < shield.x + 15 &&
+  mohammed.y + mohammed.height> shield.y - 15 &&
+  mohammed.y < shield.y + 15
+) {
+  shield.collected = true;
+  shield.active = true;
+  setTimeout(() => shield.active = false, shield.duration);
+}
+
+// الوصول للبوابة
+if (
+  mohammed.x + mohammed.width> gate.x &&
+  mohammed.x < gate.x + gate.width &&
+  mohammed.y + mohammed.height> gate.y
+) {
+  alert("تم إنهاء المرحلة! 🎉");
+}
+```
+
+---
+
+*🎨 داخل `draw()`:*
+```javascript
+ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+// محمد
+ctx.fillStyle = mohammed.color;
+ctx.fillRect(mohammed.x, mohammed.y, mohammed.width, mohammed.height);
+
+// السيف
+if (mohammed.attacking) {
+  ctx.fillStyle = 'silver';
+  ctx.fillRect(mohammed.x + mohammed.width, mohammed.y + 10, 20, 10);
+}
+
+// العدو
+if (enemy1.alive) {
+  ctx.fillStyle = enemy1.color;
+  ctx.fillRect(enemy1.x, enemy1.y, enemy1.width, enemy1.height);
+}
+
+// المنصات
+platforms.forEach(p => {
+  ctx.fillStyle = 'green';
+  ctx.fillRect(p.x, p.y, p.width, p.height);
+});
+
+// القلب
+if (!heart.collected) {
+  ctx.fillStyle = 'pink';
+  ctx.beginPath();
+  ctx.arc(heart.x, heart.y, 15, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+// الدرع
+if (!shield.collected) {
+  ctx.fillStyle = 'cyan';
+  ctx.beginPath();
+  ctx.arc(shield.x, shield.y, 15, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+// هالة الدرع
+if (shield.active) {
+  ctx.strokeStyle = 'cyan';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(mohammed.x - 5, mohammed.y - 5, mohammed.width + 10, mohammed.height + 10);
+}
+
+// البوابة
+ctx.fillStyle = 'gold';
+ctx.fillRect(gate.x, gate.y, gate.width, gate.height);
+
+// عداد الصحة
+ctx.fillStyle = 'white';
+ctx.font = '20px Arial';
+ctx.fillText(`الصحة: ${health}`, 20, 30);
+ctx.fillStyle = 'red';
+ctx.fillRect(20, 40, health * 2, 20);
+ctx.strokeStyle = 'white';
+ctx.strokeRect(20, 40, 200, 20);
+```
